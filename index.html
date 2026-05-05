@@ -42,6 +42,10 @@ header{
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:#888;}
 .chip.green{background:rgba(57,255,20,.08);border-color:rgba(57,255,20,.25);
   color:var(--green);font-family:monospace;}
+.btn-disconnect{border-radius:8px;padding:6px 13px;font-size:12.5px;
+  background:rgba(255,50,50,.08);border:1px solid rgba(255,50,50,.3);
+  color:#ff6666;cursor:pointer;transition:all .18s;display:none;}
+.btn-disconnect:hover{background:rgba(255,50,50,.18);border-color:rgba(255,50,50,.6);color:#ffaaaa;}
 
 /* ── MAIN ── */
 main{
@@ -428,6 +432,7 @@ footer{
   <div class="h-right" id="h-right">
     <div class="chip" id="bal-chip" style="display:none">0 RITUAL</div>
     <div class="chip green" id="addr-chip" style="display:none"></div>
+    <button class="btn-disconnect" id="btn-disconnect">✕ Disconnect</button>
   </div>
 </header>
 
@@ -607,6 +612,7 @@ async function connectWith(rawProvider) {
       userAddr.slice(0,6) + '…' + userAddr.slice(-4);
     document.getElementById('addr-chip').style.display = 'block';
     document.getElementById('bal-chip').style.display  = 'block';
+    document.getElementById('btn-disconnect').style.display = 'block';
     rawProvider.on('accountsChanged', () => location.reload());
     rawProvider.on('chainChanged',    () => location.reload());
     showScreen('screen-start');
@@ -878,6 +884,28 @@ async function sendTx() {
   }
 }
 
+/* ─────────── DISCONNECT ─────────── */
+function disconnectWallet() {
+  if (gameActive) {
+    clearInterval(timerID);
+    gameActive = false;
+    document.body.classList.remove('game-on');
+    stopSideAnimations();
+  }
+  if (selectedProvider) {
+    try { selectedProvider.removeAllListeners?.(); } catch {}
+  }
+  provider = null; signer = null; userAddr = null;
+  balance = 0n; selectedProvider = null;
+  nonce = null; round = 0;
+
+  document.getElementById('addr-chip').style.display = 'none';
+  document.getElementById('bal-chip').style.display  = 'none';
+  document.getElementById('btn-disconnect').style.display = 'none';
+  showScreen('screen-connect');
+  toast('Wallet disconnected.', false);
+}
+
 /* ─────────── TOAST ─────────── */
 let toastTimer = null;
 function toast(msg, ok) {
@@ -889,8 +917,9 @@ function toast(msg, ok) {
 }
 
 /* ─────────── WIRING ─────────── */
-document.getElementById('btn-connect').onclick = openWalletModal;
-document.getElementById('modal-close').onclick  = closeWalletModal;
+document.getElementById('btn-connect').onclick    = openWalletModal;
+document.getElementById('modal-close').onclick    = closeWalletModal;
+document.getElementById('btn-disconnect').onclick = disconnectWallet;
 document.getElementById('btn-start').onclick    = startFlameAnimation;
 document.getElementById('btn-next').onclick     = startFlameAnimation;
 document.getElementById('wallet-modal').addEventListener('click', e => {
