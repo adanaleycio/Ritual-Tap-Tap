@@ -1,0 +1,22 @@
+https://docs.ritualfoundation.org/
+
+https://skills.ritualfoundation.org/
+
+Chain Reference
+Chain
+Chain ID
+1979
+Currency
+RITUAL (18 decimals)
+Block Time
+~350ms
+Endpoints
+RPC (HTTP)
+rpc.ritualfoundation.org
+RPC (WebSocket)
+rpc.ritualfoundation.org/ws
+Explorer
+explorer.ritualfoundation.org
+
+https://ritual.net/
+

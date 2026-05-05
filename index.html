@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ritual Tap-Tap | Testnet Game</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --green:#39ff14;
+  --green2:#00cc44;
+  --bg:#080c16;
+  --card:rgba(8,14,28,0.88);
+  --border:rgba(57,255,20,0.18);
+}
+
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:var(--bg);
+  color:#dde;
+  min-height:100vh;
+  overflow-x:hidden;
+  user-select:none;
+}
+
+/* ── BACKGROUND ── */
+.bg{
+  position:fixed;inset:0;z-index:0;
+  background:url('RitualGorseller/HCKE1tQaEAA-gBf.webp') center bottom/cover no-repeat;
+  opacity:.28;
+}
+.bg-grad{
+  position:fixed;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(8,12,22,.75) 0%,rgba(8,12,22,.3) 45%,rgba(8,12,22,.85) 100%);
+}
+
+header,main,footer,.modal-overlay,#flame-wrap{position:relative;z-index:10;}
+
+/* ── HEADER ── */
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 22px;
+  background:rgba(6,10,20,.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.logo-area{display:flex;align-items:center;gap:9px;}
+.logo-area img{width:34px;height:34px;object-fit:contain;}
+.brand{font-size:17px;font-weight:800;letter-spacing:3.5px;color:#fff;}
+
+.h-right{display:flex;align-items:center;gap:10px;}
+.chip{
+  border-radius:8px;padding:6px 13px;font-size:12.5px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.09);
+  color:#888;
+}
+.chip.green{
+  background:rgba(57,255,20,.08);
+  border-color:rgba(57,255,20,.25);
+  color:var(--green);
+  font-family:monospace;
+}
+
+/* ── MAIN ── */
+main{
+  min-height:calc(100vh - 62px - 44px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 16px;
+}
+.screen{display:none;text-align:center;width:100%;max-width:520px;}
+.screen.active{display:flex;flex-direction:column;align-items:center;}
+
+/* ── CONNECT SCREEN ── */
+.hero-logo{
+  width:160px;height:160px;object-fit:contain;
+  filter:drop-shadow(0 0 28px rgba(57,255,20,.45));
+  margin-bottom:18px;
+}
+.hero-title{
+  font-size:40px;font-weight:900;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:6px;
+}
+.hero-sub{color:#556;font-size:14px;margin-bottom:18px;}
+.chain-badge{
+  display:inline-block;
+  background:rgba(57,255,20,.07);
+  border:1px solid rgba(57,255,20,.2);
+  border-radius:20px;padding:5px 16px;
+  font-size:12px;color:var(--green);letter-spacing:.5px;
+  margin-bottom:28px;
+}
+.btn-connect{
+  padding:15px 48px;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:#060c10;font-size:16px;font-weight:700;letter-spacing:.5px;
+  border:none;border-radius:13px;cursor:pointer;
+  transition:all .18s;
+}
+.btn-connect:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(57,255,20,.42);}
+
+/* ── START SCREEN ── */
+.float-anim{animation:fl 3s ease-in-out infinite;}
+@keyframes fl{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+.start-title{font-size:32px;font-weight:800;color:#fff;margin-bottom:8px;}
+.start-desc{color:#556;font-size:14px;margin-bottom:18px;line-height:1.7;}
+.btn-start{
+  padding:16px 56px;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:#060c10;font-size:18px;font-weight:700;letter-spacing:.5px;
+  border:none;border-radius:14px;cursor:pointer;
+  animation:glow 2s ease-in-out infinite;
+  transition:transform .18s;
+}
+.btn-start:hover{transform:translateY(-2px);}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(57,255,20,.3);}50%{box-shadow:0 0 45px rgba(57,255,20,.75);}}
+
+/* ── FLAME OVERLAY ── */
+#flame-wrap{
+  position:fixed;inset:0;z-index:50;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(5,9,18,.88);
+  opacity:0;pointer-events:none;
+  transition:opacity .4s;
+}
+#flame-wrap.on{opacity:1;pointer-events:all;}
+.flame-stage{position:relative;width:220px;height:220px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:10px;}
+.flame-particle{
+  position:absolute;bottom:0;
+  border-radius:50% 50% 30% 30%;
+  pointer-events:none;
+}
+.flame-logo-c{
+  position:relative;z-index:5;
+  width:130px;height:130px;object-fit:contain;
+  filter:drop-shadow(0 0 24px rgba(57,255,20,.8));
+  animation:flpulse .6s ease-in-out infinite alternate;
+}
+@keyframes flpulse{from{transform:scale(1);}to{transform:scale(1.08);}}
+.flame-lbl{
+  font-size:28px;font-weight:900;letter-spacing:5px;
+  color:var(--green);
+  text-shadow:0 0 20px rgba(57,255,20,.8),0 0 40px rgba(57,255,20,.4);
+  margin-top:12px;
+}
+.flame-cd{
+  font-size:80px;font-weight:900;
+  color:#fff;line-height:1;margin-top:6px;
+  text-shadow:0 0 30px rgba(57,255,20,.6);
+  animation:cdpop .95s ease-out;
+}
+@keyframes cdpop{0%{transform:scale(1.6);opacity:0;}60%{transform:scale(.92);}100%{transform:scale(1);opacity:1;}}
+
+/* ── GAME SCREEN ── */
+.round-lbl{font-size:11px;letter-spacing:3px;color:#39aa44;text-transform:uppercase;margin-bottom:14px;}
+.stats-bar{display:flex;gap:12px;margin-bottom:14px;}
+.stat-pill{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:11px 18px;min-width:100px;
+}
+.stat-l{display:block;font-size:10px;color:#445;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.stat-v{display:block;font-size:30px;font-weight:800;color:var(--green);}
+.stat-v.white{color:#fff;}
+.stat-v.red{color:#ff4444;animation:blink .5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+.progress-wrap{
+  width:100%;max-width:400px;height:4px;
+  background:rgba(255,255,255,.05);border-radius:4px;
+  margin-bottom:22px;overflow:hidden;
+}
+.progress-bar{
+  height:100%;width:100%;
+  background:linear-gradient(90deg,var(--green),var(--green2));
+  border-radius:4px;transition:width 1s linear, background 1s;
+}
+.progress-bar.urgent{background:linear-gradient(90deg,#ff4444,#cc0000);}
+
+/* TAP BUTTON */
+.tap-zone{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:230px;height:230px;cursor:pointer;
+  margin-bottom:10px;
+}
+.tap-ring{
+  position:absolute;width:230px;height:230px;
+  border-radius:50%;border:2px solid rgba(57,255,20,.2);
+  animation:ring-pulse 2s ease-out infinite;
+}
+.tap-ring-2{animation-delay:.7s;}
+@keyframes ring-pulse{
+  0%{transform:scale(.7);opacity:.8;}
+  100%{transform:scale(1.15);opacity:0;}
+}
+.tap-logo{
+  width:185px;height:185px;object-fit:contain;
+  filter:drop-shadow(0 0 22px rgba(57,255,20,.45));
+  transition:transform .08s, filter .08s;
+  pointer-events:none;position:relative;z-index:2;
+}
+.tap-zone:active .tap-logo,
+.tap-zone.tapped .tap-logo{
+  transform:scale(.88);
+  filter:drop-shadow(0 0 45px rgba(57,255,20,.95));
+}
+.tap-hint-lbl{font-size:13px;color:#334;letter-spacing:1px;margin-bottom:10px;}
+
+/* ripple on click */
+.ripple{
+  position:fixed;border-radius:50%;
+  background:rgba(57,255,20,.35);pointer-events:none;
+  transform:translate(-50%,-50%) scale(0);
+  animation:ripple-out .6s ease-out forwards;
+  z-index:999;
+}
+@keyframes ripple-out{to{transform:translate(-50%,-50%) scale(6);opacity:0;}}
+
+/* floating +1 */
+.plus1{
+  position:fixed;pointer-events:none;z-index:1000;
+  font-size:26px;font-weight:800;color:var(--green);
+  text-shadow:0 0 10px rgba(57,255,20,.8);
+  animation:float-up .9s ease-out forwards;
+}
+@keyframes float-up{
+  0%{opacity:1;transform:translateY(0) scale(1);}
+  100%{opacity:0;transform:translateY(-110px) scale(1.4);}
+}
+
+/* TX status */
+.tx-bar{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:12px;color:#445;min-height:20px;margin-top:4px;
+}
+.tx-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);
+  animation:tdot 1s ease-in-out infinite;
+}
+@keyframes tdot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.6);}}
+
+/* ── RESULTS SCREEN ── */
+.results-box{
+  background:var(--card);
+  border:1px solid rgba(57,255,20,.25);
+  border-radius:22px;padding:38px 32px;
+  width:100%;max-width:400px;
+}
+.r-icon{font-size:44px;margin-bottom:10px;}
+.r-title{font-size:26px;font-weight:800;color:var(--green);margin-bottom:22px;}
+.r-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);
+  font-size:14px;
+}
+.r-row:last-of-type{border-bottom:none;}
+.r-row span:first-child{color:#556;}
+.r-row span:last-child{font-weight:700;color:#dde;}
+.btn-next{
+  margin-top:22px;width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:#060c10;font-size:17px;font-weight:700;
+  border:none;border-radius:12px;cursor:pointer;
+  transition:all .18s;
+}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(57,255,20,.42);}
+
+/* ── WALLET MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .22s;
+}
+.modal-overlay.on{opacity:1;pointer-events:all;}
+.modal{
+  background:#0b1120;
+  border:1px solid rgba(57,255,20,.2);
+  border-radius:22px;padding:30px 28px;
+  width:90%;max-width:370px;position:relative;
+}
+.modal-close{
+  position:absolute;top:14px;right:18px;
+  background:none;border:none;color:#445;font-size:19px;cursor:pointer;
+}
+.modal-close:hover{color:#aaa;}
+.modal-title{font-size:20px;font-weight:700;color:#eef;margin-bottom:4px;}
+.modal-sub{font-size:12.5px;color:#445;margin-bottom:20px;}
+.w-opt{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 14px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.02);
+  cursor:pointer;margin-bottom:7px;
+  transition:all .18s;
+}
+.w-opt:hover{background:rgba(57,255,20,.07);border-color:rgba(57,255,20,.2);}
+.w-icon{
+  width:38px;height:38px;border-radius:9px;
+  background:rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.w-name{font-size:15px;font-weight:600;color:#dde;}
+.w-desc{font-size:12px;color:#445;}
+.no-wallet{text-align:center;padding:20px 0;color:#445;}
+.no-wallet .nw-icon{font-size:38px;margin-bottom:8px;}
+.install-link{
+  display:inline-block;margin-top:14px;
+  padding:9px 20px;border-radius:8px;font-size:13px;
+  background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.2);
+  color:var(--green);text-decoration:none;
+}
+.install-link:hover{background:rgba(57,255,20,.15);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:60px;left:50%;transform:translateX(-50%);
+  padding:11px 22px;border-radius:10px;font-size:13.5px;
+  z-index:300;opacity:0;transition:opacity .28s;
+  max-width:90%;text-align:center;pointer-events:none;
+  background:rgba(255,50,50,.12);border:1px solid rgba(255,50,50,.35);color:#ff9999;
+}
+.toast.on{opacity:1;}
+.toast.ok{background:rgba(57,255,20,.09);border-color:rgba(57,255,20,.3);color:var(--green);}
+
+/* ── FOOTER ── */
+footer{
+  text-align:center;padding:11px 16px;
+  background:rgba(5,9,18,.8);
+  border-top:1px solid rgba(57,255,20,.07);
+}
+.foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 14px;font-size:12px;}
+.foot a{color:#445;text-decoration:none;transition:color .15s;}
+.foot a:hover{color:var(--green);}
+.foot span{color:#334;}
+.foot-sep{color:#222;margin:0 6px;}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="bg-grad"></div>
+
+<!-- ═══ FLAME INTRO OVERLAY ═══ -->
+<div id="flame-wrap">
+  <div class="flame-stage" id="flame-stage">
+    <img src="RitualGorseller/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%C3%BC%202026-05-05%20034825.png"
+         class="flame-logo-c" alt="Ritual" id="flame-logo">
+  </div>
+  <div class="flame-lbl" id="flame-lbl">GET READY!</div>
+  <div class="flame-cd" id="flame-cd">3</div>
+</div>
+
+<!-- ═══ WALLET MODAL ═══ -->
+<div class="modal-overlay" id="wallet-modal">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-title">Connect Wallet</div>
+    <div class="modal-sub">Choose your EVM wallet to continue</div>
+    <div id="wallet-list"></div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="logo-area">
+    <img src="RitualGorseller/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%C3%BC%202026-05-05%20034825.png" alt="Ritual">
+    <span class="brand">RITUAL</span>
+  </div>
+  <div class="h-right" id="h-right">
+    <div class="chip" id="bal-chip" style="display:none">0 RITUAL</div>
+    <div class="chip green" id="addr-chip" style="display:none"></div>
+  </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+
+  <!-- CONNECT -->
+  <section class="screen active" id="screen-connect">
+    <img src="RitualGorseller/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%C3%BC%202026-05-05%20034825.png"
+         class="hero-logo" alt="Ritual">
+    <h1 class="hero-title">RITUAL TAP-TAP</h1>
+    <p class="hero-sub">Every tap is a real on-chain transaction · Ritual Testnet</p>
+    <div class="chain-badge">⬡ Chain ID: 1979 · RITUAL Testnet</div>
+    <button class="btn-connect" id="btn-connect">Connect Wallet</button>
+  </section>
+
+  <!-- START -->
+  <section class="screen" id="screen-start">
+    <img src="RitualGorseller/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%C3%BC%202026-05-05%20034825.png"
+         class="hero-logo float-anim" alt="Ritual" style="margin-bottom:18px;">
+    <h2 class="start-title">Ready to Tap?</h2>
+    <p class="start-desc">60 seconds per round · Each tap sends a transaction on Ritual Testnet<br>Tap as fast as you can!</p>
+    <div class="chain-badge" style="margin-bottom:28px;">⬡ RITUAL TESTNET · Chain 1979</div>
+    <button class="btn-start" id="btn-start">▶ START GAME</button>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="round-lbl" id="round-lbl">ROUND 1</div>
+
+    <div class="stats-bar">
+      <div class="stat-pill">
+        <span class="stat-l">Taps</span>
+        <span class="stat-v" id="s-taps">0</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-l">Time</span>
+        <span class="stat-v white" id="s-time">60</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-l">TXs Sent</span>
+        <span class="stat-v" id="s-txs">0</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="prog-bar"></div>
+    </div>
+
+    <div class="tap-zone" id="tap-zone">
+      <div class="tap-ring"></div>
+      <div class="tap-ring tap-ring-2"></div>
+      <img src="RitualGorseller/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%C3%BC%202026-05-05%20034825.png"
+           class="tap-logo" id="tap-logo" alt="TAP">
+    </div>
+
+    <div class="tap-hint-lbl">Click the logo to tap!</div>
+
+    <div class="tx-bar" id="tx-bar" style="opacity:0;">
+      <div class="tx-dot"></div>
+      <span id="tx-msg">Sending transaction...</span>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="screen-results">
+    <div class="results-box">
+      <div class="r-icon">⚡</div>
+      <div class="r-title">Round Complete!</div>
+      <div class="r-row"><span>Round</span><span id="r-round">1</span></div>
+      <div class="r-row"><span>Total Taps</span><span id="r-taps">0</span></div>
+      <div class="r-row"><span>Transactions Sent</span><span id="r-txs">0</span></div>
+      <div class="r-row"><span>Taps / Second</span><span id="r-tps">0.0</span></div>
+      <div class="r-row"><span>Network</span><span style="color:var(--green)">Ritual Testnet</span></div>
+      <button class="btn-next" id="btn-next">▶ Next Round</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="foot">
+    <a href="https://x.com/baybaginsss" target="_blank" rel="noopener">𝕏 @baybaginsss</a>
+    <span class="foot-sep">·</span>
+    <span>Discord: adanaleycio</span>
+    <span class="foot-sep">·</span>
+    <span>GitHub: adanaleycio</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+<script>
+'use strict';
+
+/* ─────────── CONFIG ─────────── */
+const CHAIN_ID     = 1979;
+const CHAIN_HEX    = '0x7BB';
+const RPC_URL      = 'https://rpc.ritualfoundation.org';
+const EXPLORER_URL = 'https://explorer.ritualfoundation.org';
+const ROUND_SEC    = 60;
+
+const RITUAL_NET = {
+  chainId: CHAIN_HEX,
+  chainName: 'Ritual Testnet',
+  nativeCurrency: { name: 'Ritual', symbol: 'RITUAL', decimals: 18 },
+  rpcUrls: [RPC_URL],
+  blockExplorerUrls: [EXPLORER_URL],
+};
+
+/* ─────────── STATE ─────────── */
+let provider = null, signer = null, userAddr = null;
+let balance = 0n;
+let tapCount = 0, txCount = 0, round = 0;
+let timeLeft = ROUND_SEC, timerID = null;
+let gameActive = false;
+let nonce = null;
+let selectedProvider = null; // the raw EIP-1193 provider
+
+/* ─────────── WALLET DETECTION ─────────── */
+function getAllProviders() {
+  // Some wallets expose window.ethereum.providers when multiple extensions coexist
+  if (window.ethereum?.providers?.length) return window.ethereum.providers;
+  if (window.ethereum) return [window.ethereum];
+  return [];
+}
+
+function labelProvider(p) {
+  if (p.isRabby)                          return { name: 'Rabby Wallet',    icon: '🐰' };
+  if (p.isBraveWallet)                    return { name: 'Brave Wallet',    icon: '🦁' };
+  if (p.isCoinbaseWallet || p.isWalletLink) return { name: 'Coinbase Wallet', icon: '🔵' };
+  if (p.isTrust || p.isTrustWallet)       return { name: 'Trust Wallet',    icon: '🛡️' };
+  if (p.isMetaMask)                       return { name: 'MetaMask',        icon: '🦊' };
+  return { name: 'Browser Wallet', icon: '🌐' };
+}
+
+/* ─────────── WALLET MODAL ─────────── */
+function openWalletModal() {
+  const list = document.getElementById('wallet-list');
+  list.innerHTML = '';
+
+  const raw = getAllProviders();
+
+  if (!raw.length) {
+    list.innerHTML = `
+      <div class="no-wallet">
+        <div class="nw-icon">🦊</div>
+        <div>No EVM wallet detected in your browser.</div>
+        <a class="install-link" href="https://metamask.io" target="_blank" rel="noopener">Install MetaMask</a>
+      </div>`;
+  } else {
+    const seen = new Set();
+    raw.forEach(p => {
+      const { name, icon } = labelProvider(p);
+      if (seen.has(name)) return;
+      seen.add(name);
+      const el = document.createElement('div');
+      el.className = 'w-opt';
+      el.innerHTML = `<div class="w-icon">${icon}</div>
+        <div><div class="w-name">${name}</div>
+        <div class="w-desc">Connect with ${name}</div></div>`;
+      el.onclick = () => connectWith(p);
+      list.appendChild(el);
+    });
+  }
+
+  document.getElementById('wallet-modal').classList.add('on');
+}
+
+function closeWalletModal() {
+  document.getElementById('wallet-modal').classList.remove('on');
+}
+
+/* ─────────── CONNECT ─────────── */
+async function connectWith(rawProvider) {
+  closeWalletModal();
+  try {
+    await rawProvider.request({ method: 'eth_requestAccounts' });
+    await ensureRitualNet(rawProvider);
+
+    selectedProvider = rawProvider;
+    provider = new ethers.BrowserProvider(rawProvider);
+    signer   = await provider.getSigner();
+    userAddr = await signer.getAddress();
+
+    balance = await provider.getBalance(userAddr);
+    refreshBalanceUI();
+
+    document.getElementById('addr-chip').textContent =
+      userAddr.slice(0,6) + '…' + userAddr.slice(-4);
+    document.getElementById('addr-chip').style.display = 'block';
+    document.getElementById('bal-chip').style.display  = 'block';
+
+    rawProvider.on('accountsChanged', () => location.reload());
+    rawProvider.on('chainChanged',    () => location.reload());
+
+    showScreen('screen-start');
+    toast('Wallet connected!', true);
+
+  } catch (e) {
+    console.error(e);
+    toast(e?.message || 'Connection failed.', false);
+  }
+}
+
+async function ensureRitualNet(rawProvider) {
+  try {
+    await rawProvider.request({
+      method: 'wallet_switchEthereumChain',
+      params: [{ chainId: CHAIN_HEX }],
+    });
+  } catch (e) {
+    if (e.code === 4902 || String(e.message).includes('Unrecognized')) {
+      await rawProvider.request({
+        method: 'wallet_addEthereumChain',
+        params: [RITUAL_NET],
+      });
+    } else throw e;
+  }
+}
+
+async function refreshBalanceUI() {
+  try {
+    balance = await provider.getBalance(userAddr);
+    const fmt = parseFloat(ethers.formatEther(balance)).toFixed(4);
+    document.getElementById('bal-chip').textContent = fmt + ' RITUAL';
+  } catch {}
+}
+
+/* ─────────── SCREEN HELPER ─────────── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ─────────── FLAME ANIMATION ─────────── */
+function startFlameAnimation() {
+  if (balance <= 0n) {
+    toast('Insufficient RITUAL balance. You need testnet RITUAL to send transactions.', false);
+    return;
+  }
+
+  const wrap  = document.getElementById('flame-wrap');
+  const stage = document.getElementById('flame-stage');
+  const lbl   = document.getElementById('flame-lbl');
+  const cd    = document.getElementById('flame-cd');
+
+  // clear old particles
+  stage.querySelectorAll('.flame-particle').forEach(e => e.remove());
+
+  // build particles
+  const palette = [
+    ['#39ff14','#00cc44'],
+    ['#00ff88','#00aa44'],
+    ['#88ff00','#44cc00'],
+    ['#ccff44','#88cc00'],
+    ['#44ffaa','#00884d'],
+  ];
+  for (let i = 0; i < 28; i++) {
+    const p  = document.createElement('div');
+    p.className = 'flame-particle';
+    const c  = palette[i % palette.length];
+    const sz = 14 + Math.random() * 38;
+    const lf = 5  + Math.random() * 90;
+    const dl = Math.random() * 1.8;
+    const dr = 0.7 + Math.random() * 1.1;
+    p.style.cssText = `
+      width:${sz}px;height:${sz*1.6}px;
+      background:radial-gradient(ellipse at bottom, ${c[0]} 0%, ${c[1]} 50%, transparent 100%);
+      left:${lf}%;bottom:${Math.random()*10}%;
+      filter:blur(${1.5+Math.random()*2.5}px);
+      opacity:${0.7+Math.random()*0.3};
+      animation:flame-rise ${dr}s ease-out ${dl}s infinite;
+    `;
+    stage.insertBefore(p, stage.firstChild);
+  }
+  // add CSS for flame-rise once
+  if (!document.getElementById('flame-css')) {
+    const s = document.createElement('style');
+    s.id = 'flame-css';
+    s.textContent = `
+      @keyframes flame-rise{
+        0%{transform:translateY(0) scaleX(1);opacity:.9;}
+        80%{opacity:.6;}
+        100%{transform:translateY(-200px) scaleX(.2) scaleY(.2);opacity:0;}
+      }`;
+    document.head.appendChild(s);
+  }
+
+  wrap.classList.add('on');
+  lbl.textContent = 'GET READY!';
+  cd.textContent  = '3';
+  cd.style.animation = 'none'; cd.offsetHeight; cd.style.animation = '';
+
+  let count = 3;
+  const tick = setInterval(() => {
+    count--;
+    if (count > 0) {
+      cd.style.animation = 'none'; cd.offsetHeight; cd.style.animation = '';
+      cd.textContent = count;
+    } else {
+      clearInterval(tick);
+      lbl.textContent = 'GO!';
+      cd.textContent  = '';
+      setTimeout(() => {
+        wrap.classList.remove('on');
+        startRound();
+      }, 800);
+    }
+  }, 1000);
+}
+
+/* ─────────── ROUND LOGIC ─────────── */
+function startRound() {
+  round++;
+  tapCount = 0; txCount = 0;
+  timeLeft = ROUND_SEC;
+  gameActive = true;
+  nonce = null;
+
+  document.getElementById('round-lbl').textContent = `ROUND ${round}`;
+  document.getElementById('s-taps').textContent = '0';
+  document.getElementById('s-txs').textContent  = '0';
+  document.getElementById('s-time').textContent = ROUND_SEC;
+  document.getElementById('s-time').className   = 'stat-v white';
+  document.getElementById('prog-bar').style.width      = '100%';
+  document.getElementById('prog-bar').classList.remove('urgent');
+  document.getElementById('tx-bar').style.opacity      = '0';
+
+  showScreen('screen-game');
+  initNonce();
+  clearInterval(timerID);
+  timerID = setInterval(tick, 1000);
+}
+
+async function initNonce() {
+  try { nonce = await provider.getTransactionCount(userAddr, 'pending'); } catch {}
+}
+
+function tick() {
+  timeLeft--;
+  const el = document.getElementById('s-time');
+  el.textContent = timeLeft;
+  document.getElementById('prog-bar').style.width = (timeLeft / ROUND_SEC * 100) + '%';
+
+  if (timeLeft <= 10) {
+    el.className = 'stat-v red';
+    document.getElementById('prog-bar').classList.add('urgent');
+  }
+  if (timeLeft <= 0) endRound();
+}
+
+function endRound() {
+  clearInterval(timerID);
+  gameActive = false;
+  refreshBalanceUI();
+
+  document.getElementById('r-round').textContent = round;
+  document.getElementById('r-taps').textContent  = tapCount;
+  document.getElementById('r-txs').textContent   = txCount;
+  document.getElementById('r-tps').textContent   = (tapCount / ROUND_SEC).toFixed(1);
+
+  setTimeout(() => showScreen('screen-results'), 400);
+}
+
+/* ─────────── TAP HANDLER ─────────── */
+document.getElementById('tap-zone').addEventListener('click', handleTap);
+
+async function handleTap(e) {
+  if (!gameActive) return;
+
+  tapCount++;
+  document.getElementById('s-taps').textContent = tapCount;
+
+  // visual
+  const zone = document.getElementById('tap-zone');
+  zone.classList.add('tapped');
+  setTimeout(() => zone.classList.remove('tapped'), 90);
+
+  // ripple
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:30px;height:30px;`;
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 620);
+
+  // floating +1
+  const fl = document.createElement('div');
+  fl.className = 'plus1';
+  fl.textContent = '+1';
+  fl.style.cssText = `left:${e.clientX - 13}px;top:${e.clientY - 10}px;`;
+  document.body.appendChild(fl);
+  setTimeout(() => fl.remove(), 920);
+
+  sendTx();
+}
+
+/* ─────────── TRANSACTION ─────────── */
+async function sendTx() {
+  const bar = document.getElementById('tx-bar');
+  const msg = document.getElementById('tx-msg');
+  bar.style.opacity = '1';
+  msg.textContent   = 'Sending transaction...';
+
+  try {
+    let gasParams = {};
+    try {
+      const fd = await provider.getFeeData();
+      if (fd.maxFeePerGas != null) {
+        const tip = ethers.parseUnits('0.1', 'gwei');
+        gasParams  = { maxPriorityFeePerGas: tip, maxFeePerGas: fd.maxFeePerGas + tip };
+      } else if (fd.gasPrice != null) {
+        gasParams = { gasPrice: fd.gasPrice + (fd.gasPrice / 10n) };
+      }
+    } catch {}
+
+    const txObj = { to: userAddr, value: 0n, gasLimit: 21000n, ...gasParams };
+    if (nonce !== null) { txObj.nonce = nonce; nonce++; }
+
+    const tx = await signer.sendTransaction(txObj);
+    txCount++;
+    document.getElementById('s-txs').textContent = txCount;
+    msg.textContent = `TX: ${tx.hash.slice(0,10)}…`;
+    console.log(`TX ${txCount}: ${EXPLORER_URL}/tx/${tx.hash}`);
+
+    setTimeout(() => { if (gameActive) bar.style.opacity = '0'; }, 2200);
+
+  } catch (e) {
+    console.error(e);
+    const m = e?.message || '';
+
+    if (m.includes('nonce') || e?.code === -32603) {
+      nonce = null; initNonce();
+    }
+    if (m.toLowerCase().includes('insufficient funds') || e?.code === 'INSUFFICIENT_FUNDS') {
+      toast('Insufficient RITUAL balance! Top up your wallet to continue.', false);
+      gameActive = false;
+      clearInterval(timerID);
+    }
+    bar.style.opacity = '0';
+  }
+}
+
+/* ─────────── TOAST ─────────── */
+let toastTimer = null;
+function toast(msg, ok) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = 'toast on' + (ok ? ' ok' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 4500);
+}
+
+/* ─────────── BUTTON WIRING ─────────── */
+document.getElementById('btn-connect').onclick = openWalletModal;
+document.getElementById('modal-close').onclick  = closeWalletModal;
+document.getElementById('btn-start').onclick    = startFlameAnimation;
+document.getElementById('btn-next').onclick     = startFlameAnimation;
+
+// close modal on overlay click
+document.getElementById('wallet-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('wallet-modal')) closeWalletModal();
+});
+
+/* ─────────── AUTO-RECONNECT ─────────── */
+window.addEventListener('load', async () => {
+  const raw = getAllProviders();
+  if (!raw.length) return;
+  const p = raw[0];
+  try {
+    const accs = await p.request({ method: 'eth_accounts' });
+    if (accs?.length) connectWith(p);
+  } catch {}
+});
+</script>
+</body>
+</html>
